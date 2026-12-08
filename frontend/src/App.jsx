@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import {
   Users, Stethoscope, Calendar, DollarSign, CheckCircle2,
   Sparkles, FileText, PlusCircle, Send, ShieldAlert, Pill,
@@ -18,6 +18,15 @@ const REVENUE_CHART_DATA = [
   { day: "Fri", revenue: 34500, patients: 28 },
   { day: "Sat", revenue: 41000, patients: 33 },
 ];
+
+const getInitials = (name = "") =>
+  name
+    .replace(/^Dr\.?\s+/i, "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "MC";
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -67,7 +76,7 @@ export default function App() {
   const [aiInput, setAiInput] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiMessages, setAiMessages] = useState([
-    { sender: "ai", text: "Assalam-o-Alaikum! Main MediCore AI Assistant hoon. Aap mujhse doctors ki timings, fees, clinic stats, ya appointment booking ke baare mein pooch sakte hain." },
+    { sender: "ai", text: "Assalam-o-Alaikum! Main MediCore AI Concierge hoon. Aap mujhse doctors ki timings, fees, clinic stats, ya appointment booking ke baare mein pooch sakte hain." },
   ]);
 
   useEffect(() => {
@@ -277,7 +286,7 @@ export default function App() {
         sidebarExpanded ? "md:pl-72" : "md:pl-28"
       } ${
         darkMode
-          ? "bg-[radial-gradient(ellipse_at_top_right,_#11221d_0%,_#090b0e_55%,_#050608_100%)] text-zinc-100"
+          ? "bg-[radial-gradient(ellipse_at_top_right,_#132620_0%,_#090b0e_55%,_#050608_100%)] text-zinc-100"
           : "light-mode bg-gradient-to-br from-stone-100 via-emerald-50/40 to-zinc-200 text-zinc-900"
       }`}
     >
@@ -295,7 +304,7 @@ export default function App() {
       />
 
       {/* TOP EXECUTIVE HEADER */}
-      <header className="glass-panel rounded-3xl p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <header className="glass-panel rounded-[28px] p-5 md:p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -303,13 +312,13 @@ export default function App() {
               MediCore Executive • {user.role} Portal
             </span>
           </div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight mt-0.5">Welcome back, {user.full_name}</h1>
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight mt-1">Welcome back, {user.full_name}</h1>
           {user.description && (
             <p className="text-xs opacity-75 mt-1 max-w-xl italic">"{user.description}"</p>
           )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
             <Search size={15} className="absolute left-3.5 top-2.5 text-emerald-400" />
             <input
@@ -339,9 +348,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* =========================================================
-          ADMIN WORKSPACE
-      ========================================================= */}
+      {/* ADMIN WORKSPACE */}
       {user.role === "admin" && (
         <>
           {activeTab === "dashboard" && (
@@ -358,7 +365,7 @@ export default function App() {
                     <button
                       key={idx}
                       onClick={() => setActiveTab(stat.tab)}
-                      className="glass-panel rounded-3xl p-5 flex items-center justify-between text-left hover:border-emerald-400/35 transition cursor-pointer"
+                      className="glass-panel premium-card rounded-[26px] p-5 flex items-center justify-between text-left cursor-pointer"
                     >
                       <div>
                         <p className="text-xs opacity-65 font-medium">{stat.label}</p>
@@ -372,7 +379,7 @@ export default function App() {
                 })}
               </div>
 
-              <div className="glass-panel rounded-3xl p-6">
+              <div className="glass-panel rounded-[28px] p-6">
                 <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
                   <Activity size={19} className="text-emerald-400" /> Weekly Clinic Revenue & Patient Flow
                 </h2>
@@ -382,7 +389,7 @@ export default function App() {
                       <XAxis dataKey="day" stroke="#a1a1aa" fontSize={12} />
                       <YAxis stroke="#a1a1aa" fontSize={12} />
                       <Tooltip contentStyle={{ backgroundColor: "#12161c", borderRadius: "16px", border: "1px solid rgba(16,185,129,0.25)" }} />
-                      <Area type="monotone" dataKey="revenue" stroke="#10b981" strokeWidth={2.5} fill="#10b981" fillOpacity={0.2} />
+                      <Area type="monotone" dataKey="revenue" stroke="#10b981" strokeWidth={2.5} fill="#10b981" fillOpacity={0.22} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -391,20 +398,27 @@ export default function App() {
           )}
 
           {activeTab === "patients" && (
-            <div className="glass-panel rounded-3xl p-6">
-              <div className="flex justify-between items-center mb-4">
+            <div className="glass-panel rounded-[28px] p-6">
+              <div className="flex justify-between items-center mb-5">
                 <h2 className="font-bold text-lg">All Registered Patients ({allPatients.length})</h2>
                 <button onClick={() => setShowAddPt(true)} className="px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs cursor-pointer">+ Register Patient</button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {allPatients.filter(p => p.full_name.toLowerCase().includes(q) || p.patient_code.toLowerCase().includes(q)).map((p) => (
-                  <div key={p.patient_id} className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 space-y-2">
+                  <div key={p.patient_id} className="premium-card rounded-[26px] p-5 space-y-2.5">
                     <div className="flex justify-between items-center">
                       <span className="text-xs font-mono text-emerald-400">{p.patient_code}</span>
                       <span className="px-2.5 py-0.5 rounded-lg glass-icon-box text-xs text-amber-300 font-semibold">{p.blood_group}</span>
                     </div>
-                    <h3 className="font-bold text-base">{p.full_name}</h3>
-                    <p className="text-xs opacity-75">{p.gender} • {p.age} yrs • {p.phone}</p>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl glass-icon-box flex items-center justify-center text-xs font-bold text-emerald-300 shrink-0">
+                        {getInitials(p.full_name)}
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-base">{p.full_name}</h3>
+                        <p className="text-xs opacity-70">{p.gender} • {p.age} yrs • {p.phone}</p>
+                      </div>
+                    </div>
                     <p className="text-xs text-rose-300">Allergies: {p.allergies}</p>
                     <p className="text-xs opacity-70">History: {p.medical_history}</p>
                   </div>
@@ -414,20 +428,22 @@ export default function App() {
           )}
 
           {activeTab === "doctors" && (
-            <div className="glass-panel rounded-3xl p-6">
-              <div className="flex justify-between items-center mb-4">
+            <div className="glass-panel rounded-[28px] p-6">
+              <div className="flex justify-between items-center mb-5">
                 <h2 className="font-bold text-lg">Clinic Specialists & Doctors ({allDoctors.length})</h2>
                 <button onClick={() => setShowAddDoc(true)} className="px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs cursor-pointer">+ Add Doctor</button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {allDoctors.filter(d => d.full_name.toLowerCase().includes(q) || d.specialization.toLowerCase().includes(q)).map((d) => (
-                  <div key={d.doctor_id} className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 space-y-2">
+                  <div key={d.doctor_id} className="premium-card rounded-[26px] p-5 space-y-2.5">
                     <div className="flex justify-between items-center">
-                      <div className="w-10 h-10 rounded-2xl glass-icon-box flex items-center justify-center text-emerald-400"><Stethoscope size={20} /></div>
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400/20 to-teal-500/10 border border-emerald-400/30 flex items-center justify-center text-sm font-extrabold text-emerald-300">
+                        {getInitials(d.full_name)}
+                      </div>
                       <span className="px-3 py-1 rounded-xl glass-icon-box text-xs font-bold text-amber-300">Rs. {d.consultation_fee}</span>
                     </div>
-                    <h3 className="font-bold text-base pt-2">{d.full_name}</h3>
-                    <p className="text-xs text-emerald-400 font-medium">{d.specialization}</p>
+                    <h3 className="font-bold text-base pt-1">{d.full_name}</h3>
+                    <p className="text-xs text-emerald-400 font-semibold">{d.specialization}</p>
                     <p className="text-xs opacity-70">{d.qualification}</p>
                     <p className="text-xs opacity-70">{d.available_days} ({d.available_time})</p>
                   </div>
@@ -437,11 +453,11 @@ export default function App() {
           )}
 
           {activeTab === "appointments" && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <h2 className="font-bold text-lg mb-4">All Clinic Appointments ({allAppointments.length})</h2>
               <div className="space-y-3">
                 {allAppointments.filter(a => a.patient_name.toLowerCase().includes(q) || a.doctor_name.toLowerCase().includes(q)).map((a) => (
-                  <div key={a.appointment_id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-4">
+                  <div key={a.appointment_id} className="premium-card p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <p className="font-bold text-sm">{a.patient_name} ({a.patient_code}) → <span className="text-emerald-400">{a.doctor_name}</span></p>
                       <p className="text-xs opacity-75">{a.appointment_date} at {a.appointment_time} • {a.reason}</p>
@@ -462,14 +478,14 @@ export default function App() {
           )}
 
           {activeTab === "pharmacy" && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="font-bold text-lg flex items-center gap-2"><Pill size={19} className="text-emerald-400" /> Pharmacy Inventory ({medicines.length})</h2>
                 <button onClick={() => setShowAddMed(true)} className="px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs cursor-pointer">+ Add Medicine</button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {medicines.filter(m => m.name.toLowerCase().includes(q)).map((m) => (
-                  <div key={m.id} className="p-4 rounded-3xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
+                  <div key={m.id} className="premium-card p-4 rounded-[24px] flex flex-col justify-between gap-3">
                     <div className="space-y-1.5">
                       <div className="flex justify-between items-center">
                         <span className="text-xs text-emerald-400">{m.category}</span>
@@ -489,14 +505,14 @@ export default function App() {
           )}
 
           {activeTab === "lab" && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="font-bold text-lg flex items-center gap-2"><FlaskConical size={19} className="text-emerald-400" /> Laboratory Tests & Reports</h2>
                 <button onClick={() => setShowAddLab(true)} className="px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs cursor-pointer">+ New Lab Request</button>
               </div>
               <div className="space-y-3">
                 {labTests.map((t) => (
-                  <div key={t.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap justify-between items-center gap-3">
+                  <div key={t.id} className="premium-card p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3">
                     <div>
                       <span className="text-xs text-emerald-400">{t.category} • {t.patient_name} ({t.patient_code})</span>
                       <h3 className="font-bold text-sm">{t.test_name}</h3>
@@ -515,11 +531,11 @@ export default function App() {
           )}
 
           {activeTab === "billing" && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <h2 className="font-bold text-lg mb-4 flex items-center gap-2"><CreditCard size={19} className="text-emerald-400" /> Billing & Invoices</h2>
               <div className="space-y-3">
                 {invoices.map((inv) => (
-                  <div key={inv.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap justify-between items-center gap-4">
+                  <div key={inv.id} className="premium-card p-4 rounded-2xl flex flex-wrap justify-between items-center gap-4">
                     <div>
                       <p className="font-bold text-sm">INV-#{inv.id} — {inv.patient_name} ({inv.patient_code})</p>
                       <p className="text-xs opacity-75">Consultation: Rs. {inv.consultation_fee} | Pharmacy: Rs. {inv.medicine_charges} | Lab: Rs. {inv.lab_charges}</p>
@@ -541,13 +557,11 @@ export default function App() {
         </>
       )}
 
-      {/* =========================================================
-          DOCTOR WORKSPACE
-      ========================================================= */}
+      {/* DOCTOR WORKSPACE */}
       {user.role === "doctor" && (
         <>
           {(activeTab === "dashboard" || activeTab === "appointments" || activeTab === "emr") && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-lg font-bold">
@@ -560,7 +574,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {doctorPatients.filter(item => item.patient.full_name.toLowerCase().includes(q)).map((item) => (
-                  <div key={item.appointment_id} className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-4">
+                  <div key={item.appointment_id} className="premium-card rounded-[26px] p-5 flex flex-col justify-between gap-4">
                     <div>
                       <div className="flex justify-between items-center">
                         <span className="text-xs font-mono text-emerald-400">{item.patient.patient_code}</span>
@@ -569,7 +583,7 @@ export default function App() {
                       <h3 className="text-base font-bold mt-2">{item.patient.full_name}</h3>
                       <p className="text-xs opacity-75">Age: {item.patient.age} • {item.patient.gender} • Blood: {item.patient.blood_group}</p>
                       <p className="text-xs text-rose-300 mt-1">Allergies: {item.patient.allergies}</p>
-                      <div className="mt-3 p-3 rounded-2xl bg-black/30 text-xs">
+                      <div className="mt-3 p-3.5 rounded-2xl bg-black/30 border border-white/5 text-xs">
                         <p className="text-amber-300 font-semibold">{item.appointment_date} at {item.appointment_time}</p>
                         <p className="opacity-80 mt-1">Reason: {item.reason}</p>
                         {item.emr && (
@@ -604,14 +618,14 @@ export default function App() {
           )}
 
           {activeTab === "lab" && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="font-bold text-lg">Patient Lab Reports</h2>
                 <button onClick={() => setShowAddLab(true)} className="px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs cursor-pointer">+ Order Lab Test</button>
               </div>
               <div className="space-y-3">
                 {labTests.map((t) => (
-                  <div key={t.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex justify-between items-center">
+                  <div key={t.id} className="premium-card p-4 rounded-2xl flex justify-between items-center">
                     <div>
                       <span className="text-xs text-emerald-400">{t.patient_name} ({t.patient_code})</span>
                       <h3 className="font-bold text-sm">{t.test_name}</h3>
@@ -631,24 +645,24 @@ export default function App() {
         </>
       )}
 
-      {/* =========================================================
-          PATIENT WORKSPACE
-      ========================================================= */}
+      {/* PATIENT WORKSPACE */}
       {user.role === "patient" && (
         <>
           {activeTab === "doctors" && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <h2 className="text-lg font-bold mb-4">Available Specialists ({availableDoctors.length})</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {availableDoctors.filter(d => d.full_name.toLowerCase().includes(q) || d.specialization.toLowerCase().includes(q)).map((doc) => (
-                  <div key={doc.doctor_id} className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-4">
+                  <div key={doc.doctor_id} className="premium-card rounded-[26px] p-5 flex flex-col justify-between gap-4">
                     <div>
                       <div className="flex justify-between items-center">
-                        <div className="w-11 h-11 rounded-2xl glass-icon-box flex items-center justify-center text-emerald-400"><Stethoscope size={21} /></div>
+                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400/20 to-teal-500/10 border border-emerald-400/30 flex items-center justify-center text-sm font-extrabold text-emerald-300">
+                          {getInitials(doc.full_name)}
+                        </div>
                         <span className="px-3 py-1 rounded-xl glass-icon-box text-xs font-bold text-amber-300">Rs. {doc.consultation_fee}</span>
                       </div>
                       <h3 className="font-bold text-base mt-3">{doc.full_name}</h3>
-                      <p className="text-xs text-emerald-400 font-medium">{doc.specialization} • {doc.qualification}</p>
+                      <p className="text-xs text-emerald-400 font-semibold">{doc.specialization} • {doc.qualification}</p>
                       <p className="text-xs opacity-75 mt-2">{doc.available_days} ({doc.available_time})</p>
                     </div>
                     <button onClick={() => setBookingDoc(doc)} className="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
@@ -661,11 +675,11 @@ export default function App() {
           )}
 
           {(activeTab === "appointments" || activeTab === "records") && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <h2 className="text-lg font-bold mb-4">My Appointments & Digital Prescriptions</h2>
               <div className="space-y-4">
                 {myAppointments.map((a) => (
-                  <div key={a.appointment_id} className="p-5 rounded-3xl bg-white/[0.03] border border-white/10">
+                  <div key={a.appointment_id} className="premium-card rounded-[26px] p-5">
                     <div className="flex justify-between items-center">
                       <div>
                         <span className="text-xs text-emerald-400">{a.specialization}</span>
@@ -680,7 +694,7 @@ export default function App() {
                       </div>
                     </div>
                     {a.diagnosis && (
-                      <div className="mt-3 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-xs space-y-1">
+                      <div className="mt-3 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-xs space-y-1">
                         <p><strong>Diagnosis:</strong> {a.diagnosis}</p>
                         <p><strong>Prescription (Rx):</strong> {a.prescription}</p>
                       </div>
@@ -692,11 +706,11 @@ export default function App() {
           )}
 
           {activeTab === "billing" && (
-            <div className="glass-panel rounded-3xl p-6">
+            <div className="glass-panel rounded-[28px] p-6">
               <h2 className="text-lg font-bold mb-4">My Invoices & Receipts</h2>
               <div className="space-y-3">
                 {invoices.map((inv) => (
-                  <div key={inv.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex justify-between items-center">
+                  <div key={inv.id} className="premium-card p-4 rounded-2xl flex justify-between items-center">
                     <div>
                       <p className="font-bold text-sm">Invoice #{inv.id}</p>
                       <p className="text-xs opacity-75">Total: Rs. {inv.total_amount}</p>
@@ -715,7 +729,7 @@ export default function App() {
 
       {/* SETTINGS TAB */}
       {activeTab === "settings" && (
-        <div className="glass-panel rounded-3xl p-6 max-w-2xl">
+        <div className="glass-panel rounded-[28px] p-6 max-w-2xl">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-bold text-lg">Account & System Settings</h2>
             <button onClick={handleOpenProfile} className="px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs cursor-pointer">Edit Profile</button>
@@ -733,7 +747,7 @@ export default function App() {
 
       {/* AI ASSISTANT TAB */}
       {activeTab === "ai" && (
-        <div className="glass-panel rounded-3xl p-6 max-w-3xl mx-auto">
+        <div className="glass-panel rounded-[28px] p-6 max-w-3xl mx-auto">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-11 h-11 rounded-2xl glass-icon-box flex items-center justify-center text-emerald-400"><Sparkles size={22} /></div>
             <div>
@@ -764,12 +778,10 @@ export default function App() {
         </div>
       )}
 
-      {/* =========================================================
-          MODALS
-      ========================================================= */}
+      {/* MODALS */}
       {showProfileModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleSaveProfile} className="glass-panel rounded-3xl p-6 w-full max-w-md space-y-4">
+          <form onSubmit={handleSaveProfile} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl glass-icon-box flex items-center justify-center text-amber-400">
                 <UserCircle size={26} />
@@ -827,7 +839,7 @@ export default function App() {
 
       {bookingDoc && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleBookAppointment} className="glass-panel rounded-3xl p-6 w-full max-w-md space-y-4">
+          <form onSubmit={handleBookAppointment} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-4">
             <h3 className="font-bold text-lg">Book with {bookingDoc.full_name}</h3>
             <input type="date" value={bookingForm.appointment_date} onChange={(e) => setBookingForm({ ...bookingForm, appointment_date: e.target.value })} required className="w-full px-4 py-3 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
             <input type="text" value={bookingForm.appointment_time} onChange={(e) => setBookingForm({ ...bookingForm, appointment_time: e.target.value })} required className="w-full px-4 py-3 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
@@ -842,7 +854,7 @@ export default function App() {
 
       {emrAppt && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleSaveEMR} className="glass-panel rounded-3xl p-6 w-full max-w-md space-y-4">
+          <form onSubmit={handleSaveEMR} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-4">
             <h3 className="font-bold text-lg">EMR for {emrAppt.patient.full_name}</h3>
             <input type="text" placeholder="Clinical Diagnosis" value={emrForm.diagnosis} onChange={(e) => setEmrForm({ ...emrForm, diagnosis: e.target.value })} required className="w-full px-4 py-3 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
             <textarea placeholder="Digital Prescription (Medicines & Dosage)" value={emrForm.prescription} onChange={(e) => setEmrForm({ ...emrForm, prescription: e.target.value })} required rows={3} className="w-full px-4 py-3 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
@@ -857,7 +869,7 @@ export default function App() {
 
       {showAddMed && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleAddMedicine} className="glass-panel rounded-3xl p-6 w-full max-w-md space-y-4">
+          <form onSubmit={handleAddMedicine} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-4">
             <h3 className="font-bold text-lg">Add New Medicine</h3>
             <input type="text" placeholder="Medicine Name" value={newMed.name} onChange={(e) => setNewMed({ ...newMed, name: e.target.value })} required className="w-full px-4 py-3 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
             <input type="text" placeholder="Category" value={newMed.category} onChange={(e) => setNewMed({ ...newMed, category: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
@@ -873,7 +885,7 @@ export default function App() {
 
       {showAddDoc && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleAddDoctor} className="glass-panel rounded-3xl p-6 w-full max-w-md space-y-3">
+          <form onSubmit={handleAddDoctor} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-3">
             <h3 className="font-bold text-lg">Register New Doctor</h3>
             <input type="text" placeholder="Dr. Full Name" value={newDoc.full_name} onChange={(e) => setNewDoc({ ...newDoc, full_name: e.target.value })} required className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
             <input type="email" placeholder="Doctor Email" value={newDoc.email} onChange={(e) => setNewDoc({ ...newDoc, email: e.target.value })} required className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
@@ -889,7 +901,7 @@ export default function App() {
 
       {showAddPt && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleAddPatient} className="glass-panel rounded-3xl p-6 w-full max-w-md space-y-3">
+          <form onSubmit={handleAddPatient} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-3">
             <h3 className="font-bold text-lg">Register New Patient</h3>
             <input type="text" placeholder="Patient Full Name" value={newPt.full_name} onChange={(e) => setNewPt({ ...newPt, full_name: e.target.value })} required className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
             <input type="email" placeholder="Patient Email" value={newPt.email} onChange={(e) => setNewPt({ ...newPt, email: e.target.value })} required className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
@@ -905,7 +917,7 @@ export default function App() {
 
       {showAddLab && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleAddLabTest} className="glass-panel rounded-3xl p-6 w-full max-w-md space-y-3">
+          <form onSubmit={handleAddLabTest} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-3">
             <h3 className="font-bold text-lg">Order New Lab Test</h3>
             <input type="number" placeholder="Patient ID (e.g. 1)" value={newLab.patient_id} onChange={(e) => setNewLab({ ...newLab, patient_id: e.target.value })} required className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
             <input type="text" placeholder="Test Name (e.g. CBC, Lipid Profile)" value={newLab.test_name} onChange={(e) => setNewLab({ ...newLab, test_name: e.target.value })} required className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm" />
