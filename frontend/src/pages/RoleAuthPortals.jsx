@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import {
   Activity, ShieldCheck, Stethoscope, User, Lock, Mail,
-  Eye, EyeOff, ArrowRight, Sun, Moon
+  Eye, EyeOff, ArrowRight, Sun, Moon, HeartPulse
 } from "lucide-react";
 import api from "../services/api";
 
@@ -18,7 +18,6 @@ export default function RoleAuthPortals({ onAuthSuccess, darkMode, setDarkMode }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Sirf Email filled rahegi; Password hamesha khali ("") rahega
   const [form, setForm] = useState({
     full_name: "",
     email: ROLE_DEFAULT_EMAILS.admin,
@@ -134,42 +133,59 @@ export default function RoleAuthPortals({ onAuthSuccess, darkMode, setDarkMode }
 
   return (
     <div
-      className={`min-h-screen flex items-center justify-center p-4 transition-all duration-300 ${
+      className={`min-h-screen flex items-center justify-center p-4 md:p-6 transition-all duration-300 ${
         darkMode
-          ? "bg-[radial-gradient(ellipse_at_top,_#11221d_0%,_#090b0e_58%,_#050608_100%)] text-zinc-100"
+          ? "bg-[radial-gradient(ellipse_at_top,_#132620_0%,_#090b0e_58%,_#050608_100%)] text-zinc-100"
           : "light-mode bg-gradient-to-br from-stone-100 via-emerald-50/40 to-zinc-200 text-zinc-900"
       }`}
     >
       <button
         onClick={() => setDarkMode(!darkMode)}
         title="Toggle Theme"
-        className="fixed top-5 right-5 w-11 h-11 rounded-2xl glass-icon-box flex items-center justify-center text-emerald-400 cursor-pointer"
+        className="fixed top-5 right-5 z-20 w-11 h-11 rounded-2xl glass-icon-box flex items-center justify-center text-emerald-400 cursor-pointer"
       >
         {darkMode ? <Sun size={18} /> : <Moon size={18} />}
       </button>
 
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        {/* LEFT BRAND & ROLE SELECTOR PANEL */}
-        <div className="lg:col-span-5 glass-panel rounded-[32px] p-7 space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-zinc-950 flex items-center justify-center shadow-lg shadow-emerald-500/25">
-              <Activity size={24} strokeWidth={2.5} />
+      {/* Split-Screen Executive Clinical Showcase */}
+      <div className="w-full max-w-5xl glass-panel rounded-[34px] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* LEFT MEDICAL SHOWCASE PANEL */}
+        <div className="lg:col-span-5 relative p-7 md:p-8 flex flex-col justify-between bg-gradient-to-br from-emerald-950/80 via-[#0d1513] to-[#080a0d] border-b lg:border-b-0 lg:border-r border-white/10">
+          {/* Subtle ECG Pulse Backdrop */}
+          <div className="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
+            <HeartPulse size={260} className="text-emerald-400" strokeWidth={1.1} />
+          </div>
+
+          <div className="relative z-10 space-y-5">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-zinc-950 flex items-center justify-center shadow-lg shadow-emerald-500/25">
+                <Activity size={24} strokeWidth={2.5} />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold tracking-tight">
+                  MediCore<span className="text-emerald-400">.ai</span>
+                </h1>
+                <span className="text-[10px] uppercase tracking-[0.2em] text-amber-400 font-semibold">
+                  Clinical Suite & Portal
+                </span>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight">
-                MediCore<span className="text-emerald-400">.ai</span>
-              </h1>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-amber-400 font-semibold">
-                Enterprise Clinical SaaS
-              </span>
+
+            <div className="p-4 rounded-2xl bg-black/35 border border-emerald-400/20 space-y-1.5">
+              <p className="text-xs font-bold text-emerald-300 flex items-center gap-2">
+                <Stethoscope size={15} className="text-amber-400" /> Hospital & Clinic Management
+              </p>
+              <p className="text-[11px] leading-relaxed opacity-80">
+                Appointments, Digital Prescriptions (EMR), Pharmacy Stock, Lab Reports, and Billing in one luxury workspace.
+              </p>
             </div>
           </div>
 
-          <p className="text-xs leading-relaxed opacity-80">
-            Unified clinical management suite featuring role-isolated portals, electronic medical records (EMR), pharmacy inventory control, and an intelligent scheduling concierge.
-          </p>
-
-          <div className="space-y-3 pt-1">
+          {/* Portal Selector Buttons */}
+          <div className="relative z-10 space-y-2.5 mt-6">
+            <span className="text-[10px] uppercase tracking-widest text-amber-300/90 font-semibold block">
+              Select Portal
+            </span>
             {ROLES.map((r) => {
               const Icon = r.icon;
               const active = selectedRole === r.id;
@@ -178,26 +194,26 @@ export default function RoleAuthPortals({ onAuthSuccess, darkMode, setDarkMode }
                   key={r.id}
                   type="button"
                   onClick={() => handleRoleSwitch(r.id)}
-                  className={`w-full p-3.5 rounded-2xl flex items-center gap-3.5 text-left transition cursor-pointer ${
+                  className={`w-full p-3 rounded-2xl flex items-center gap-3 text-left transition cursor-pointer ${
                     active
-                      ? "bg-emerald-500/15 border border-emerald-400/40 shadow-md"
+                      ? "bg-emerald-500/20 border border-emerald-400/45 shadow-md"
                       : "bg-white/[0.03] border border-white/10 hover:bg-white/[0.06]"
                   }`}
                 >
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                       active
                         ? "bg-gradient-to-br from-emerald-400 to-teal-600 text-zinc-950"
                         : "glass-icon-box text-zinc-300"
                     }`}
                   >
-                    <Icon size={18} />
+                    <Icon size={17} />
                   </div>
                   <div>
                     <p className={`text-xs font-bold ${active ? "text-emerald-300" : ""}`}>
-                      {r.label} Portal
+                      {r.label} Login
                     </p>
-                    <p className="text-[11px] opacity-65">{r.desc}</p>
+                    <p className="text-[10px] opacity-65">{r.desc}</p>
                   </div>
                 </button>
               );
@@ -205,12 +221,12 @@ export default function RoleAuthPortals({ onAuthSuccess, darkMode, setDarkMode }
           </div>
         </div>
 
-        {/* RIGHT LOGIN / SIGN UP CARD */}
-        <div className="lg:col-span-7 glass-panel rounded-[32px] p-7 md:p-9">
+        {/* RIGHT LOGIN / SIGN UP FORM PANEL */}
+        <div className="lg:col-span-7 p-7 md:p-10 flex flex-col justify-center">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div>
               <span className="text-[11px] uppercase tracking-widest text-emerald-400 font-semibold">
-                {selectedRole} Portal
+                {roleTitle} Access
               </span>
               <h2 className="text-2xl font-bold mt-0.5">
                 {isRegister ? `${roleTitle} Sign Up` : `${roleTitle} Login`}
