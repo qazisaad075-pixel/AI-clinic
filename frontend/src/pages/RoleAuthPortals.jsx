@@ -1,7 +1,7 @@
 ﻿import React, { useState } from "react";
 import {
   Activity, ShieldCheck, Stethoscope, User, Lock, Mail,
-  Eye, EyeOff, ArrowRight, Sun, Moon, HeartPulse
+  Eye, EyeOff, ArrowRight, Sun, Moon
 } from "lucide-react";
 import api from "../services/api";
 
@@ -133,12 +133,83 @@ export default function RoleAuthPortals({ onAuthSuccess, darkMode, setDarkMode }
 
   return (
     <div
-      className={`min-h-screen flex items-center justify-center p-4 md:p-6 transition-all duration-300 ${
+      className={`relative min-h-screen overflow-hidden flex items-center justify-center p-4 md:p-6 transition-all duration-300 ${
         darkMode
-          ? "bg-[radial-gradient(ellipse_at_top,_#132620_0%,_#090b0e_58%,_#050608_100%)] text-zinc-100"
-          : "light-mode bg-gradient-to-br from-stone-100 via-emerald-50/40 to-zinc-200 text-zinc-900"
+          ? "bg-[radial-gradient(ellipse_at_top_left,_#132b24_0%,_#090c10_55%,_#050608_100%)] text-zinc-100"
+          : "light-mode bg-gradient-to-br from-stone-100 via-emerald-50/50 to-zinc-200 text-zinc-900"
       }`}
     >
+      {/* BACKGROUND CLINICAL SCENE */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl" />
+        <div className="absolute bottom-0 right-1/4 w-[28rem] h-[28rem] rounded-full bg-amber-400/10 blur-3xl" />
+
+        <svg
+          viewBox="0 0 1440 320"
+          className="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-64 opacity-20"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0,180 L320,180 L370,180 L405,110 L445,255 L485,55 L525,240 L560,180 L920,180 L965,180 L995,125 L1030,245 L1065,80 L1100,220 L1135,180 L1440,180"
+            fill="none"
+            stroke="#10b981"
+            strokeWidth="2.5"
+          />
+        </svg>
+
+        <svg
+          viewBox="0 0 520 640"
+          className="hidden md:block absolute -left-10 bottom-0 w-[380px] lg:w-[460px] h-auto opacity-20"
+          fill="none"
+        >
+          <path
+            d="M70 640 C75 490, 130 420, 225 400 L295 400 C390 420, 445 490, 450 640 Z"
+            fill="url(#docCoatGrad)"
+            stroke="#34d399"
+            strokeOpacity="0.45"
+            strokeWidth="2"
+          />
+          <circle
+            cx="260"
+            cy="275"
+            r="78"
+            fill="url(#docCoatGrad)"
+            stroke="#34d399"
+            strokeOpacity="0.5"
+            strokeWidth="2"
+          />
+          <path
+            d="M215 395 L260 455 L305 395"
+            stroke="#fbbf24"
+            strokeOpacity="0.55"
+            strokeWidth="3"
+          />
+          <path
+            d="M195 415 C175 510, 215 565, 275 565 C330 565, 355 520, 355 470"
+            stroke="#fbbf24"
+            strokeOpacity="0.65"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="355"
+            cy="452"
+            r="18"
+            fill="#0d1513"
+            stroke="#34d399"
+            strokeWidth="4"
+          />
+          <circle cx="355" cy="452" r="6" fill="#fbbf24" />
+          <defs>
+            <linearGradient id="docCoatGrad" x1="260" y1="190" x2="260" y2="640" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#10b981" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#090c10" stopOpacity="0.05" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      {/* Theme Toggle */}
       <button
         onClick={() => setDarkMode(!darkMode)}
         title="Toggle Theme"
@@ -147,45 +218,25 @@ export default function RoleAuthPortals({ onAuthSuccess, darkMode, setDarkMode }
         {darkMode ? <Sun size={18} /> : <Moon size={18} />}
       </button>
 
-      {/* Split-Screen Executive Clinical Showcase */}
-      <div className="w-full max-w-5xl glass-panel rounded-[34px] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* LEFT MEDICAL SHOWCASE PANEL */}
-        <div className="lg:col-span-5 relative p-7 md:p-8 flex flex-col justify-between bg-gradient-to-br from-emerald-950/80 via-[#0d1513] to-[#080a0d] border-b lg:border-b-0 lg:border-r border-white/10">
-          {/* Subtle ECG Pulse Backdrop */}
-          <div className="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
-            <HeartPulse size={260} className="text-emerald-400" strokeWidth={1.1} />
-          </div>
-
-          <div className="relative z-10 space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-zinc-950 flex items-center justify-center shadow-lg shadow-emerald-500/25">
-                <Activity size={24} strokeWidth={2.5} />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight">
-                  MediCore<span className="text-emerald-400">.ai</span>
-                </h1>
-                <span className="text-[10px] uppercase tracking-[0.2em] text-amber-400 font-semibold">
-                  Clinical Suite & Portal
-                </span>
-              </div>
+      {/* Main Split Portal Container */}
+      <div className="relative z-10 w-full max-w-5xl glass-panel rounded-[34px] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* LEFT PORTAL SWITCHER */}
+        <div className="lg:col-span-5 p-7 md:p-8 flex flex-col justify-between bg-gradient-to-br from-emerald-950/60 via-[#0c1210]/80 to-transparent border-b lg:border-b-0 lg:border-r border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-zinc-950 flex items-center justify-center shadow-lg shadow-emerald-500/25">
+              <Activity size={24} strokeWidth={2.5} />
             </div>
-
-            <div className="p-4 rounded-2xl bg-black/35 border border-emerald-400/20 space-y-1.5">
-              <p className="text-xs font-bold text-emerald-300 flex items-center gap-2">
-                <Stethoscope size={15} className="text-amber-400" /> Hospital & Clinic Management
-              </p>
-              <p className="text-[11px] leading-relaxed opacity-80">
-                Appointments, Digital Prescriptions (EMR), Pharmacy Stock, Lab Reports, and Billing in one luxury workspace.
-              </p>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight">
+                MediCore<span className="text-emerald-400">.ai</span>
+              </h1>
+              <span className="text-[10px] uppercase tracking-[0.2em] text-amber-400 font-semibold">
+                Clinical Suite & Portal
+              </span>
             </div>
           </div>
 
-          {/* Portal Selector Buttons */}
-          <div className="relative z-10 space-y-2.5 mt-6">
-            <span className="text-[10px] uppercase tracking-widest text-amber-300/90 font-semibold block">
-              Select Portal
-            </span>
+          <div className="space-y-2.5 mt-6">
             {ROLES.map((r) => {
               const Icon = r.icon;
               const active = selectedRole === r.id;
@@ -211,7 +262,7 @@ export default function RoleAuthPortals({ onAuthSuccess, darkMode, setDarkMode }
                   </div>
                   <div>
                     <p className={`text-xs font-bold ${active ? "text-emerald-300" : ""}`}>
-                      {r.label} Login
+                      {r.label} Portal
                     </p>
                     <p className="text-[10px] opacity-65">{r.desc}</p>
                   </div>
@@ -221,7 +272,7 @@ export default function RoleAuthPortals({ onAuthSuccess, darkMode, setDarkMode }
           </div>
         </div>
 
-        {/* RIGHT LOGIN / SIGN UP FORM PANEL */}
+        {/* RIGHT LOGIN / SIGN UP FORM */}
         <div className="lg:col-span-7 p-7 md:p-10 flex flex-col justify-center">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div>
