@@ -3,7 +3,7 @@ import {
   Users, Stethoscope, Calendar, DollarSign, CheckCircle2,
   Sparkles, FileText, PlusCircle, Send, ShieldAlert, Pill,
   FlaskConical, CreditCard, Search, AlertTriangle, Printer,
-  Activity, RefreshCw, LogOut, UserCircle, Briefcase
+  Activity, RefreshCw, LogOut, UserCircle
 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import GlassNavigation from "./components/layout/GlassNavigation";
@@ -17,39 +17,6 @@ const REVENUE_CHART_DATA = [
   { day: "Thu", revenue: 29000, patients: 24 },
   { day: "Fri", revenue: 34500, patients: 28 },
   { day: "Sat", revenue: 41000, patients: 33 },
-];
-
-const INITIAL_STAFF = [
-  {
-    id: 1,
-    staff_code: "STF-001",
-    full_name: "Sana Tariq",
-    role: "Receptionist",
-    phone: "+92 300 4112233",
-    shift: "Morning (09:00 AM - 05:00 PM)",
-    attendance: "Present",
-    salary: 45000,
-  },
-  {
-    id: 2,
-    staff_code: "STF-002",
-    full_name: "Bilal Ahmed",
-    role: "Pharmacist",
-    phone: "+92 321 5566778",
-    shift: "Evening (02:00 PM - 10:00 PM)",
-    attendance: "Present",
-    salary: 65000,
-  },
-  {
-    id: 3,
-    staff_code: "STF-003",
-    full_name: "Hina Mahmood",
-    role: "Lab Technician",
-    phone: "+92 333 7788990",
-    shift: "Morning (08:30 AM - 04:30 PM)",
-    attendance: "On Leave",
-    salary: 55000,
-  },
 ];
 
 const getInitials = (name = "") =>
@@ -82,10 +49,6 @@ export default function App() {
   const [medicines, setMedicines] = useState([]);
   const [labTests, setLabTests] = useState([]);
   const [invoices, setInvoices] = useState([]);
-  const [staffList, setStaffList] = useState(() => {
-    const saved = localStorage.getItem("medicore_staff");
-    return saved ? JSON.parse(saved) : INITIAL_STAFF;
-  });
 
   // Modals
   const [bookingDoc, setBookingDoc] = useState(null);
@@ -100,15 +63,6 @@ export default function App() {
   const [newPt, setNewPt] = useState({ full_name: "", email: "", password: "patient123", phone: "", age: 30, gender: "Male", blood_group: "O+", allergies: "None" });
   const [showAddLab, setShowAddLab] = useState(false);
   const [newLab, setNewLab] = useState({ patient_id: 1, test_name: "Complete Blood Count (CBC)", category: "Hematology" });
-  const [showAddStaff, setShowAddStaff] = useState(false);
-  const [newStaff, setNewStaff] = useState({
-    full_name: "",
-    role: "Receptionist",
-    phone: "",
-    shift: "Morning (09:00 AM - 05:00 PM)",
-    attendance: "Present",
-    salary: 45000,
-  });
 
   // Profile Modal State
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -124,10 +78,6 @@ export default function App() {
   const [aiMessages, setAiMessages] = useState([
     { sender: "ai", text: "Assalam-o-Alaikum! Main MediCore AI Concierge hoon. Aap mujhse doctors ki timings, fees, clinic stats, ya appointment booking ke baare mein pooch sakte hain." },
   ]);
-
-  useEffect(() => {
-    localStorage.setItem("medicore_staff", JSON.stringify(staffList));
-  }, [staffList]);
 
   useEffect(() => {
     if (!user) return;
@@ -210,37 +160,6 @@ export default function App() {
     setUser(updatedUser);
     localStorage.setItem("medicore_user", JSON.stringify(updatedUser));
     setShowProfileModal(false);
-  };
-
-  const handleAddStaff = (e) => {
-    e.preventDefault();
-    const nextNum = String(staffList.length + 1).padStart(3, "0");
-    const created = {
-      id: Date.now(),
-      staff_code: `STF-${nextNum}`,
-      ...newStaff,
-      salary: Number(newStaff.salary) || 0,
-    };
-    setStaffList([...staffList, created]);
-    setNewStaff({
-      full_name: "",
-      role: "Receptionist",
-      phone: "",
-      shift: "Morning (09:00 AM - 05:00 PM)",
-      attendance: "Present",
-      salary: 45000,
-    });
-    setShowAddStaff(false);
-  };
-
-  const handleToggleAttendance = (staffId) => {
-    setStaffList((prev) =>
-      prev.map((member) =>
-        member.id === staffId
-          ? { ...member, attendance: member.attendance === "Present" ? "On Leave" : "Present" }
-          : member
-      )
-    );
   };
 
   const handleBookAppointment = async (e) => {
@@ -461,17 +380,9 @@ export default function App() {
               </div>
 
               <div className="glass-panel rounded-[28px] p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <h2 className="font-bold text-lg flex items-center gap-2">
-                    <Activity size={19} className="text-emerald-400" /> Weekly Clinic Revenue & Patient Flow
-                  </h2>
-                  <button
-                    onClick={() => setActiveTab("staff")}
-                    className="px-4 py-2 rounded-2xl glass-icon-box text-xs font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Briefcase size={14} /> Manage Staff ({staffList.length})
-                  </button>
-                </div>
+                <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
+                  <Activity size={19} className="text-emerald-400" /> Weekly Clinic Revenue & Patient Flow
+                </h2>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={REVENUE_CHART_DATA}>
@@ -537,76 +448,6 @@ export default function App() {
                     <p className="text-xs opacity-70">{d.available_days} ({d.available_time})</p>
                   </div>
                 ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === "staff" && (
-            <div className="glass-panel rounded-[28px] p-6">
-              <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
-                <div>
-                  <h2 className="font-bold text-lg flex items-center gap-2">
-                    <Briefcase size={19} className="text-emerald-400" /> Staff Management ({staffList.length})
-                  </h2>
-                  <p className="text-xs opacity-70">Roles, shifts, attendance, and monthly salary records.</p>
-                </div>
-                <button
-                  onClick={() => setShowAddStaff(true)}
-                  className="px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs cursor-pointer"
-                >
-                  + Add Staff Member
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {staffList
-                  .filter(
-                    (s) =>
-                      s.full_name.toLowerCase().includes(q) ||
-                      s.role.toLowerCase().includes(q) ||
-                      s.staff_code.toLowerCase().includes(q)
-                  )
-                  .map((member) => (
-                    <div key={member.id} className="premium-card rounded-[26px] p-5 flex flex-col justify-between gap-4">
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs font-mono text-emerald-400">{member.staff_code}</span>
-                          <span className="px-2.5 py-0.5 rounded-lg glass-icon-box text-xs text-amber-300 font-semibold">
-                            Rs. {member.salary}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-3 pt-1">
-                          <div className="w-10 h-10 rounded-2xl glass-icon-box flex items-center justify-center text-xs font-bold text-emerald-300 shrink-0">
-                            {getInitials(member.full_name)}
-                          </div>
-                          <div>
-                            <h3 className="font-bold text-base">{member.full_name}</h3>
-                            <p className="text-xs text-emerald-400 font-semibold">{member.role}</p>
-                          </div>
-                        </div>
-                        <p className="text-xs opacity-75">Phone: {member.phone || "N/A"}</p>
-                        <p className="text-xs opacity-75">Shift: {member.shift}</p>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-white/10">
-                        <span
-                          className={`text-xs px-3 py-1 rounded-full font-semibold ${
-                            member.attendance === "Present"
-                              ? "bg-emerald-500/20 text-emerald-300"
-                              : "bg-amber-500/20 text-amber-300"
-                          }`}
-                        >
-                          {member.attendance}
-                        </span>
-                        <button
-                          onClick={() => handleToggleAttendance(member.id)}
-                          className="px-3 py-1.5 rounded-xl glass-icon-box text-xs font-semibold text-emerald-300 cursor-pointer"
-                        >
-                          Toggle Attendance
-                        </button>
-                      </div>
-                    </div>
-                  ))}
               </div>
             </div>
           )}
@@ -938,62 +779,6 @@ export default function App() {
       )}
 
       {/* MODALS */}
-      {showAddStaff && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleAddStaff} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-3">
-            <h3 className="font-bold text-lg">Add Staff Member</h3>
-            <input
-              type="text"
-              placeholder="Staff Full Name"
-              value={newStaff.full_name}
-              onChange={(e) => setNewStaff({ ...newStaff, full_name: e.target.value })}
-              required
-              className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm"
-            />
-            <select
-              value={newStaff.role}
-              onChange={(e) => setNewStaff({ ...newStaff, role: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm"
-            >
-              <option value="Receptionist">Receptionist</option>
-              <option value="Pharmacist">Pharmacist</option>
-              <option value="Lab Technician">Lab Technician</option>
-              <option value="Nurse">Nurse</option>
-              <option value="Accountant">Accountant</option>
-            </select>
-            <input
-              type="text"
-              placeholder="Phone Number"
-              value={newStaff.phone}
-              onChange={(e) => setNewStaff({ ...newStaff, phone: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Shift (e.g. Morning 09:00 AM - 05:00 PM)"
-              value={newStaff.shift}
-              onChange={(e) => setNewStaff({ ...newStaff, shift: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm"
-            />
-            <input
-              type="number"
-              placeholder="Monthly Salary (Rs.)"
-              value={newStaff.salary}
-              onChange={(e) => setNewStaff({ ...newStaff, salary: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-white/[0.07] border border-white/15 text-sm"
-            />
-            <div className="flex gap-3 pt-1">
-              <button type="button" onClick={() => setShowAddStaff(false)} className="flex-1 py-2.5 rounded-xl glass-icon-box text-xs cursor-pointer">
-                Cancel
-              </button>
-              <button type="submit" className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-bold text-xs cursor-pointer">
-                Save Staff
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
       {showProfileModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
           <form onSubmit={handleSaveProfile} className="glass-panel rounded-[28px] p-6 w-full max-w-md space-y-4">
