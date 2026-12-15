@@ -5,19 +5,10 @@ import {
   FlaskConical, CreditCard, Search, AlertTriangle, Printer,
   Activity, RefreshCw, LogOut, UserCircle
 } from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import GlassNavigation from "./components/layout/GlassNavigation";
 import RoleAuthPortals from "./pages/RoleAuthPortals";
+import ClinicChart from "./components/ClinicChart";
 import api from "./services/api";
-
-const REVENUE_CHART_DATA = [
-  { day: "Mon", revenue: 14500, patients: 12 },
-  { day: "Tue", revenue: 21000, patients: 18 },
-  { day: "Wed", revenue: 18500, patients: 15 },
-  { day: "Thu", revenue: 29000, patients: 24 },
-  { day: "Fri", revenue: 34500, patients: 28 },
-  { day: "Sat", revenue: 41000, patients: 33 },
-];
 
 const getInitials = (name = "") =>
   name
@@ -379,21 +370,7 @@ export default function App() {
                 })}
               </div>
 
-              <div className="glass-panel rounded-[28px] p-6">
-                <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
-                  <Activity size={19} className="text-emerald-400" /> Weekly Clinic Revenue & Patient Flow
-                </h2>
-                <div className="h-64 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={REVENUE_CHART_DATA}>
-                      <XAxis dataKey="day" stroke="#a1a1aa" fontSize={12} />
-                      <YAxis stroke="#a1a1aa" fontSize={12} />
-                      <Tooltip contentStyle={{ backgroundColor: "#12161c", borderRadius: "16px", border: "1px solid rgba(16,185,129,0.25)" }} />
-                      <Area type="monotone" dataKey="revenue" stroke="#10b981" strokeWidth={2.5} fill="#10b981" fillOpacity={0.22} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
+              <ClinicChart appointments={allAppointments} invoices={invoices} doctors={allDoctors} adminStats={adminStats} />
             </div>
           )}
 
@@ -932,3 +909,5 @@ export default function App() {
     </div>
   );
 }
+
+
